@@ -10,6 +10,10 @@ const config: Config = {
     '<rootDir>/app',
     '<rootDir>/jest-test',
   ],
+  // Alias "@/..." z tsconfig.json (np. import { zdjecia } from "@/lib/zdjecia")
+  moduleNameMapper: {
+    '^@/(.*)$': '<rootDir>/$1',
+  },
 };
 
 export default createJestConfig(config);
