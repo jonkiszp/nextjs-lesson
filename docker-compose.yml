@@ -1,0 +1,22 @@
+# Redis – serwer cache dla API /api/zadania (lib/redis.ts)
+#   docker compose up -d                    → uruchom w tle
+#   docker compose exec redis redis-cli     → konsola Redisa (KEYS *, GET zadania, TTL zadania, MONITOR)
+#   docker compose down                     → zatrzymaj (dane zostają w wolumenie redis-dane)
+services:
+  redis:
+    image: redis:8-alpine
+    ports:
+      - "6379:6379" # aplikacja łączy się z redis://localhost:6379 (REDIS_URL w .env)
+    # appendonly – Redis zapisuje każdą zmianę na dysk, więc dane przetrwają restart kontenera
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-dane:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"] # zdrowy Redis odpowiada PONG
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  redis-dane:
